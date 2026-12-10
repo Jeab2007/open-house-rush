@@ -20,13 +20,13 @@ java {
 
 javafx {
     version = "25.0.4"
-    modules("javafx.controls")
+    modules("javafx.controls", "javafx.media")
 }
 
 application {
     mainModule.set("openhouse.rush")
     mainClass.set("org.example.Main")
-    applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
+    applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics,javafx.media")
 }
 
 tasks.withType<JavaCompile>().configureEach {

@@ -2,6 +2,7 @@ package org.example.ui;
 
 import javafx.animation.*;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
@@ -23,14 +24,14 @@ final class BoothTile extends Button {
     private List<Visitor> previous = List.of();
     private boolean running;
 
-    BoothTile(String title, boolean solo, Booth booth, int capacity, Words words, Consumer<Booth> send) {
+    BoothTile(String title, boolean solo, Booth booth, int capacity, Words words, Consumer<Booth> send, boolean compact) {
         this.title = title;
         this.booth = booth;
         this.capacity = capacity;
         this.words = words;
         plan = new TablePlan(solo,capacity,words);
         getStyleClass().addAll("booth",solo ? "solo" : "group-table");
-        Label duration = label(words.text("short",booth.durationSeconds()),"duration");
+        Label duration = label(words.text("upgrade.time",booth.durationMillis()/1000.0),"duration");
         Region gap = new Region();
         HBox.setHgrow(gap,Priority.ALWAYS);
         HBox head = new HBox(8,label(title,"table-title"),gap,duration);
@@ -38,7 +39,12 @@ final class BoothTile extends Button {
         stamp.setVisible(false);
         stamp.setMouseTransparent(true);
         stamp.setRotate(-6);
-        StackPane drawing = new StackPane(plan,stamp);
+        if (compact) {
+            getStyleClass().add("compact");
+            plan.setScaleX(.85);
+            plan.setScaleY(.85);
+        }
+        StackPane drawing = new StackPane(new Group(plan),stamp);
         StackPane.setAlignment(stamp,Pos.TOP_RIGHT);
         VBox face = new VBox(2,head,drawing,state);
         face.setFillWidth(true);
@@ -62,7 +68,7 @@ final class BoothTile extends Button {
         }
         running = booth.isRunning();
         String text = words.text("open");
-        if (running) text = words.text("active",(booth.remainingMillis()+999)/1000);
+        if (running) text = words.text("upgrade.active",((booth.remainingMillis()+99)/100)/10.0);
         else if (!guests.isEmpty()) text = words.text("reserved",guests.size(),capacity);
         state.setText(text);
         setAccessibleText(title+" · "+text+" · "+String.join(", ",guests.stream().map(words::name).toList()));

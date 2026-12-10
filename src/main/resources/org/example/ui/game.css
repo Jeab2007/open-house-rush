@@ -102,3 +102,15 @@
 .mode-summary { -fx-text-fill: #325968; -fx-font-size: 15px; }
 .shuffle-notice { -fx-text-fill: #4e4330; -fx-font-size: 14px; -fx-padding: 3 8; }
 .shuffle-notice:imminent { -fx-background-color: #ffe194; -fx-background-radius: 5; -fx-text-fill: #71371e; }
+
+.booth.compact { -fx-padding: 2 16 6 16; }
+.compact .table-title { -fx-font-size: 19px; }
+.compact .status { -fx-font-size: 15px; }
+
+.upgrade-row {
+    -fx-padding: 8 12;
+    -fx-background-color: #f4e8c8;
+    -fx-background-radius: 6;
+    -fx-border-color: #cfb389;
+    -fx-border-radius: 6;
+}

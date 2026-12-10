@@ -13,7 +13,7 @@ class DifficultyTest {
             assertEquals(4,game.queue().size());
             game.advanceMillis(1);
             assertEquals(5,game.queue().size());
-            int interval = switch (level) { case EASY -> 4000; case MEDIUM -> 3000; case HARD -> 2500; };
+            int interval = switch (level) { case EASY -> 4000; case MEDIUM -> 2000; case HARD -> 1500; };
             game.advanceMillis(interval-1);
             assertEquals(5,game.queue().size());
             game.advanceMillis(1);

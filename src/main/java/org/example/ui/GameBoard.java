@@ -24,8 +24,7 @@ public final class GameBoard extends StackPane {
     private final Map<Visitor,GuestCard> cards = new HashMap<>();
     private List<Visitor> displayedOrder = List.of();
     private final Label shuffleNotice = label("","shuffle-notice");
-    private final BoothTile qa;
-    private final BoothTile workshop;
+    private final Map<Booth,BoothTile> tiles = new LinkedHashMap<>();
     private final StackPane desk;
     private final StackPane breakScreen;
     private final Pane effects = new Pane();
@@ -37,8 +36,15 @@ public final class GameBoard extends StackPane {
         this.game = game;
         this.syncTime = syncTime;
         this.words = words;
-        qa = new BoothTile("Q&A",true,game.qa(),1,words,this::sendSelected);
-        workshop = new BoothTile("Workshop",false,game.workshop(),GameRules.WORKSHOP_SIZE,words,this::sendSelected);
+        boolean multiWorkshop = game.difficulty().workshopCount() > 1;
+        int workshopNumber = 0;
+        for (Booth booth : game.booths()) {
+            boolean solo = booth == game.qa();
+            String title = "Q&A";
+            if (!solo) title = multiWorkshop ? "Workshop " + (++workshopNumber) : "Workshop";
+            int seats = solo ? 1 : GameRules.WORKSHOP_SIZE;
+            tiles.put(booth,new BoothTile(title,solo,booth,seats,words,this::sendSelected,multiWorkshop));
+        }
         pause = button("pause","pause",togglePause);
         resume = button("resume","resume",togglePause);
         resume.getStyleClass().add("primary");
@@ -50,7 +56,8 @@ public final class GameBoard extends StackPane {
         header.getStyleClass().add("header");
 
         VBox tray = createTray();
-        VBox tables = new VBox(10,label(words.text("booths"),"section"),qa,workshop);
+        VBox tables = new VBox(multiWorkshop ? 4 : 10,label(words.text("booths"),"section"));
+        tables.getChildren().addAll(tiles.values());
         tables.setPrefWidth(352);
         tables.setMinWidth(320);
         HBox floor = new HBox(20,tray,tables);
@@ -140,7 +147,7 @@ public final class GameBoard extends StackPane {
             feedback.setText(words.text("select"));
             return;
         }
-        BoothTile tile = booth==game.qa() ? qa : workshop;
+        BoothTile tile = tiles.get(booth);
         String name = words.name(selected);
         GuestCard card = cards.get(selected);
         Point2D start = centerOnDesk(card);
@@ -222,7 +229,7 @@ public final class GameBoard extends StackPane {
             if (waiting.isEmpty()) grid.add(label(words.text("empty"),"caption"),0,0,2,1);
         }
         cards.forEach((visitor,card) -> card.refresh(visitor==selected));
-        qa.refresh(); workshop.refresh();
+        tiles.values().forEach(BoothTile::refresh);
     }
 
     private final class GuestCard extends Button {

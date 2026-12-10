@@ -18,9 +18,8 @@ public final class Game {
     private final Difficulty difficulty;
     private long nextShuffleMillis;
     private final List<Visitor> queue = new ArrayList<>();
-    private final Booth qa = new QABooth();
-    private final Booth workshop = new WorkshopBooth();
-    private final List<Booth> booths = List.of(qa, workshop);
+    private final Booth qa;
+    private final List<Booth> booths;
     private State state = State.PLAYING;
     private long elapsedMillis;
     private long nextArrivalMillis = FIRST_ARRIVAL_SECONDS * 1000L;
@@ -33,8 +32,18 @@ public final class Game {
     }
 
     public Game(RandomGenerator random, Difficulty difficulty) {
+        this(random, difficulty, new TableUpgrades());
+    }
+
+    public Game(RandomGenerator random, Difficulty difficulty, TableUpgrades upgrades) {
         this.random = random;
         this.difficulty = difficulty;
+        qa = new QABooth(upgrades.durationMillis(TableUpgrades.Table.QA));
+        int workshopMillis = upgrades.durationMillis(TableUpgrades.Table.WORKSHOP);
+        List<Booth> tables = new ArrayList<>();
+        tables.add(qa);
+        for (int i = 0; i < difficulty.workshopCount(); i++) tables.add(new WorkshopBooth(workshopMillis));
+        booths = List.copyOf(tables);
         nextShuffleMillis = difficulty.shufflesQueue() ? Difficulty.SHUFFLE_INTERVAL_SECONDS * 1000L : Long.MAX_VALUE;
         queue.add(new Visitor("พลอย", Interest.WORKSHOP, OPENING_PATIENCE_SECONDS));
         queue.add(new Visitor("ต้น", Interest.QA, OPENING_PATIENCE_SECONDS));
@@ -123,5 +132,6 @@ public final class Game {
     public int score() { return completed * COMPLETION_POINTS - walkedOut * WALKOUT_PENALTY; }
     public List<Visitor> queue() { return List.copyOf(queue); }
     public Booth qa() { return qa; }
-    public Booth workshop() { return workshop; }
+    public Booth workshop() { return booths.get(1); }
+    public List<Booth> booths() { return booths; }
 }

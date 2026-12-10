@@ -5,13 +5,13 @@ import java.util.List;
 
 public abstract class Booth {
     private final Interest activity;
-    private final int durationSeconds;
+    private final int durationMillis;
     private final List<Visitor> guests = new ArrayList<>();
     private long remainingMillis;
 
-    protected Booth(Interest activity, int durationSeconds) {
+    protected Booth(Interest activity, int durationMillis) {
         this.activity = activity;
-        this.durationSeconds = durationSeconds;
+        this.durationMillis = durationMillis;
     }
 
     protected abstract boolean readyToStart();
@@ -20,7 +20,7 @@ public abstract class Booth {
         if (isRunning()) return Game.Dispatch.BUSY;
         if (!visitor.interest().accepts(activity)) return Game.Dispatch.WRONG_INTEREST;
         guests.add(visitor);
-        if (readyToStart()) remainingMillis = durationSeconds * 1000L;
+        if (readyToStart()) remainingMillis = durationMillis;
         return Game.Dispatch.ACCEPTED;
     }
 
@@ -35,7 +35,7 @@ public abstract class Booth {
 
     public boolean isRunning() { return remainingMillis > 0; }
     public long remainingMillis() { return remainingMillis; }
-    public int durationSeconds() { return durationSeconds; }
+    public int durationMillis() { return durationMillis; }
     public List<Visitor> guests() { return List.copyOf(guests); }
     protected int guestCount() { return guests.size(); }
 }
